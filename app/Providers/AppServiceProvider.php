@@ -2,8 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Admin;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
-use URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,15 +21,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (session()->has('locale')) {
-            URL::defaults([
-                'locale' => session('locale')
-            ]);
-        } else {
-            URL::defaults([
-                'locale' => config('app.locale')
-            ]);
-        }
+        // The active locale and the URL locale default are set per request
+        // by App\Http\Middleware\SetLocale (based on the dashboard settings).
 
+        // The super admin always passes every permission check, including
+        // permissions that are added to the project later.
+        Gate::before(fn ($user) => $user instanceof Admin && $user->isSuperAdmin() ? true : null);
     }
 }

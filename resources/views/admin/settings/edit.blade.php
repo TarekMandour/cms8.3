@@ -47,7 +47,7 @@
         <!--begin::Body-->
         <div class="card-body p-lg-17 text-center">
             <!--begin::Form-->
-                <form action="{{route('admin.settings.update')}}" method="POST" enctype="multipart/form-data" id="kt_account_profile_details_form" class="form">
+                <div id="kt_account_profile_details_form">
                     @csrf
                     <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x border-__parent fs-4 fw-semibold mb-15">
                         <!--begin:::Tab item-->
@@ -63,6 +63,13 @@
                                 {{__('lang.media')}}
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark text-active-primary pb-5" data-bs-toggle="tab" href="#language">
+                                <i class="las la-language text-primary fs-3"></i>
+                                {{__('lang.languages')}}
+                            </a>
+                        </li>
+
                         {{-- <li class="nav-item">
                             <a class="nav-link text-dark text-active-primary pb-5" data-bs-toggle="tab" href="#mapsec">
                                 <i class="las la-map text-primary fs-3"></i>
@@ -124,6 +131,50 @@
                             </form>
                             <!--end::Form-->
                         </div>
+                        <div class="tab-pane fade" id="language" role="tabpanel">
+                            <form action="{{route('admin.settings.update')}}" method="POST" class="form">
+                                @csrf
+                                @php
+                                    $enabledLocales = supportedLocales();
+                                @endphp
+
+                                <div class="row fv-row mb-7">
+                                    <div class="col-md-3 text-md-end">
+                                        <label class="fs-6 fw-semibold form-label mt-3">{{__('lang.enabled_languages')}}</label>
+                                    </div>
+                                    <div class="col-md-9 text-start">
+                                        @foreach (config('app.available_locales') as $code => $meta)
+                                            <label class="form-check form-check-custom form-check-solid mb-3">
+                                                <input class="form-check-input" type="checkbox" name="data[locales][]" value="{{$code}}" @checked(in_array($code, $enabledLocales)) />
+                                                <span class="form-check-label">{{__($meta['label'])}}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <div class="row fv-row mb-7">
+                                    <div class="col-md-3 text-md-end">
+                                        <label class="fs-6 fw-semibold form-label mt-3">{{__('lang.default_language')}}</label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <select name="data[default_locale]" class="form-select form-select-solid">
+                                            @foreach (config('app.available_locales') as $code => $meta)
+                                                <option value="{{$code}}" @selected(defaultLocale() === $code)>{{__($meta['label'])}}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row py-5">
+                                    <div class="col-md-9 offset-md-3">
+                                        <div class="d-flex">
+                                            <button type="submit" class="btn btn-primary">{{__('lang.save')}}</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
                         <div class="tab-pane fade" id="media" role="tabpanel">
 
                             <!--begin::Form-->
@@ -261,7 +312,7 @@
                         </div>
                     </div>
 
-                </form>
+                </div>
                 <!--end::Form-->
         
         </div>

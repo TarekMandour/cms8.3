@@ -108,4 +108,13 @@ return [
     'welcome' => 'Welcome',
     'whatsapp' => 'Whatsapp',
     'youtube' => 'YouTube',
+    'categories' => 'Categories',
+    'languages' => 'Languages',
+    'enabled_languages' => 'Enabled languages',
+    'default_language' => 'Default language',
+    'default_language_must_be_enabled' => 'The default language must be one of the enabled languages.',
+    'import' => 'Import',
+    'import_file' => 'Import file',
+    'import_file_hint_columns' => 'Required columns',
+    'import_success' => 'Imported successfully',
 ];

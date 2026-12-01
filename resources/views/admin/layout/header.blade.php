@@ -163,51 +163,41 @@
                     <!--begin::Menu separator-->
                     <div class="separator my-2"></div>
                     <!--end::Menu separator-->
-                    
+                    @if (count(supportedLocales()) > 1)
                     <div class="menu-item px-5" data-kt-menu-trigger="{default: 'click', lg: 'hover'}" data-kt-menu-placement="left-start" data-kt-menu-offset="-15px, 0">
                         <a href="#" class="menu-link px-5">
                             <span class="menu-title position-relative">{{__('lang.lang')}}
                                 <span class="fs-8 rounded bg-light px-3 py-2 position-absolute translate-middle-y top-50 end-0">
-                                    @if (!isArabic())
-                                        <span class="symbol symbol-20px me-4">
-                                            <img class="rounded-1" src="{{asset('dash/assets/media/flags/united-kingdom.svg')}}" alt="" />
-                                        </span>
-                                        {{__('lang.english')}}
-                                    @elseif (isArabic())
-                                        <span class="symbol symbol-20px me-4">
-                                            <img class="rounded-1" src="{{asset('dash/assets/media/flags/saudi-arabia.svg')}}" alt="" />
-                                        </span>
-                                        {{__('lang.arabic')}}
-                                    @endif
+                                    <span class="symbol symbol-20px me-4">
+                                        <img class="rounded-1" src="{{asset('dash/assets/media/flags/'.config('app.available_locales.'.app()->getLocale().'.flag').'.svg')}}" alt="" />
+                                    </span>
+                                    {{__(config('app.available_locales.'.app()->getLocale().'.label'))}}
                                 </span>
                             </span>
                         </a>
 
                         <!--begin::Menu sub-->
                         <div class="menu-sub menu-sub-dropdown w-175px py-4">
+                            @foreach (supportedLocales() as $code)
                             <div class="menu-item px-3">
-                                <a href="{{ localeUrl('en') }}" class="menu-link d-flex px-5">
-                                <span class="symbol symbol-20px me-4">
-                                    <img class="rounded-1" src="{{asset('dash/assets/media/flags/united-kingdom.svg')}}" alt="" />
-                                </span>{{__('lang.english')}}</a>
-                            </div> 
-                            <div class="menu-item px-3">
-                                <a href="{{ localeUrl('ar') }}" class="menu-link d-flex px-5">
-                                <span class="symbol symbol-20px me-4">
-                                    <img class="rounded-1" src="{{asset('dash/assets/media/flags/saudi-arabia.svg')}}" alt="" />
-                                </span>{{__('lang.arabic')}}</a>
+                                <a href="{{ localeUrl($code) }}" class="menu-link d-flex px-5">
+                                    <span class="symbol symbol-20px me-4">
+                                        <img class="rounded-1" src="{{asset('dash/assets/media/flags/'.config('app.available_locales.'.$code.'.flag').'.svg')}}" alt="" />
+                                    </span>{{__(config('app.available_locales.'.$code.'.label'))}}</a>
                             </div>
-    
+                            @endforeach
                         </div>
                         <!--end::Menu sub-->
-
                     </div>
+                    @endif
 
                     <!--begin::Menu item-->
                     <div class="menu-item px-5">
-                        <a href="{{route('admin.logout', ['locale' => app()->getLocale()])}}" class="menu-link px-5">{{ __('lang.logout') }}</a>
+                        <form id="logout-form" action="{{route('admin.logout')}}" method="POST" class="d-none">@csrf</form>
+                        <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="menu-link px-5">{{ __('lang.logout') }}</a>
                     </div>
                     <!--end::Menu item-->
+
                 </div>
                 <!--end::User account menu-->
             </div>

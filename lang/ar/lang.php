@@ -108,4 +108,13 @@ return [
     'welcome' => 'مرحباً',
     'whatsapp' => 'واتس اب',
     'youtube' => 'يوتيوب',
+    'categories' => 'التصنيفات',
+    'languages' => 'اللغات',
+    'enabled_languages' => 'اللغات المفعّلة',
+    'default_language' => 'اللغة الافتراضية',
+    'default_language_must_be_enabled' => 'يجب أن تكون اللغة الافتراضية من اللغات المفعّلة.',
+    'import' => 'استيراد',
+    'import_file' => 'ملف الاستيراد',
+    'import_file_hint_columns' => 'الأعمدة المطلوبة',
+    'import_success' => 'تم الاستيراد بنجاح',
 ];

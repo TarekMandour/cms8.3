@@ -3,19 +3,21 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Hash;
-use Yajra\DataTables\Facades\DataTables;
-use Maatwebsite\Excel\Facades\Excel;
-use Maatwebsite\Excel\Concerns\FromArray;
-use Illuminate\Http\Request;
 use App\Http\Requests\UsersRequest;
 use App\Models\User;
-use Validator;
+use App\Traits\BulkDestroy;
+use App\Traits\DatatableColumns;
+use App\Traits\ExportsToExcel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Yajra\DataTables\Facades\DataTables;
 
 class UsersController extends Controller
 {
+    use BulkDestroy, DatatableColumns, ExportsToExcel;
 
     protected $viewPath = 'admin.users';
+
     private $route = 'admin.users';
 
     private $objectModel = User::class;
@@ -27,147 +29,86 @@ class UsersController extends Controller
 
     public function index(Request $request)
     {
-
         if ($request->ajax()) {
-            $data = $this->objectModel::query();
-            $data = $data->orderBy('id', 'DESC');
-            
+            $data = $this->filteredQuery($request)->orderBy('id', 'DESC');
 
-            // Apply filters
-            if (!empty($request->search)) {
-                $data->where('name', 'LIKE', "%$request->search%");
-                $data->orWhere('phone', 'LIKE', "%$request->search%");
-            }
-
-            if (!empty($request->is_active)) {
-                $data->where('is_active', $request->is_active);
-            }
-            
-            return Datatables::of($data)
+            return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('checkbox', function ($row) {
-                    $checkbox = '<div class="form-check form-check-sm form-check-custom form-check-solid">
-                                    <input class="form-check-input" type="checkbox" value="' . $row->id . '" />
-                                </div>';
-                    return $checkbox;
-                })
-                ->addColumn('is_active', function($row){
-                    if($row->is_active == 'active') {
-                        $is_active = '<div class="badge badge-light-success fw-bold">'.trans('lang.active').'</div>';
-                    } else {
-                        $is_active = '<div class="badge badge-light-danger fw-bold">'.trans('lang.inactive').'</div>';
-                    }
-                    
-                    return $is_active;
-                })
-                ->addColumn('action', function($row){
-                    $btn = '<a href="'.route($this->route.'.edit', $row->id).'" class="btn btn-xs btn-icon btn-primary me-2"><i class="bi bi-pencil-square fs-4"></i></a>';
-                    return $btn;
-                })
-                ->rawColumns(['action','checkbox','is_active'])
+                ->addColumn('checkbox', fn ($row) => $this->checkboxColumn($row))
+                ->addColumn('is_active', fn ($row) => $this->statusBadgeColumn($row->is_active))
+                ->addColumn('action', fn ($row) => $this->editLinkColumn($row))
+                ->rawColumns(['action', 'checkbox', 'is_active'])
                 ->make(true);
-
         }
-        return view($this->viewPath . '.index');
+
+        return view($this->viewPath.'.index');
     }
 
     public function export(Request $request)
     {
+        $rows = $this->filteredQuery($request)->get()->map(fn ($user) => [
+            $user->id, $user->name, $user->phone, $user->email,
+        ]);
 
-        $data = $this->objectModel::query();
-        
-        // Apply the same filters as index
-        if (!empty($request->is_active)) {
-           $data = $data->where('is_active', $request->is_active );
-        }
-
-        $data = $data->get();
-
-        $result = [];
-
-        $result[] = ['ID', 'Full Name', 'Phone', 'Email Address'];
-
-        foreach ($data as $admin) {
-            $result[] = [
-                $admin->id,
-                $admin->name,
-                $admin->phone,
-                $admin->email,
-            ];
-        }
-
-        return Excel::download(new class($result) implements FromArray {
-            protected $result;
-
-            public function __construct($result)
-            {
-                $this->result = $result;
-            }
-
-            public function array(): array
-            {
-                return $this->result;
-            }
-        }, 'users.xlsx');
-
+        return $this->downloadExcel('users.xlsx', ['ID', 'Name', 'Phone', 'Email'], $rows);
     }
 
     public function show($id)
     {
-        $data = User::find($id);
-        return view($this->viewPath . '.show', compact('data'));
+        $data = $this->objectModel::findOrFail($id);
+
+        return view($this->viewPath.'.show', compact('data'));
     }
 
     public function create()
     {
-        return view($this->viewPath . '.create');
+        return view($this->viewPath.'.create');
     }
 
     public function store(UsersRequest $request)
     {
         $data = $request->validated();
-        try {
-            $data['password']=Hash::make($request->password);
-            $result = $this->objectModel::create($data);
-        } catch (\Throwable $th) {
-            return redirect()->back()->with('message', __('lang.error_entry'))->with('status', 'error');
-        }
-        
+        $data['password'] = Hash::make($request->password);
 
-        return redirect()->route($this->route . '.index')->with('message', __('lang.add_success'))->with('status', 'success');
+        $this->objectModel::create($data);
+
+        return redirect()->route($this->route.'.index')->with('message', __('lang.add_success'))->with('status', 'success');
     }
 
     public function edit($id)
     {
-        $data = $this->objectModel::find($id);
-        return view($this->viewPath . '.edit', compact('data'));
+        $data = $this->objectModel::findOrFail($id);
+
+        return view($this->viewPath.'.edit', compact('data'));
     }
 
     public function update(UsersRequest $request)
     {
+        $result = $this->objectModel::findOrFail($request->id);
+
         $data = $request->validated();
 
-        $result = $this->objectModel::whereId($request->id)->first();
-
-        if ($request->password) {
+        if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         } else {
-            $data['password'] = $result->password;
+            unset($data['password']);
         }
 
         $result->update($data);
 
-        return redirect()->route($this->route . '.index')->with('message', __('lang.update_success'))->with('status', 'success');
+        return redirect()->route($this->route.'.index')->with('message', __('lang.update_success'))->with('status', 'success');
     }
 
-    public function destroy(Request $request)
+    private function filteredQuery(Request $request)
     {
-
-        try {
-            $this->objectModel::whereIn('id', $request->id)->delete();
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'error']);
-        }
-        return response()->json(['message' => 'success']);
+        return $this->objectModel::query()
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where(function ($q) use ($request) {
+                    $q->where('name', 'LIKE', "%{$request->search}%")
+                        ->orWhere('phone', 'LIKE', "%{$request->search}%")
+                        ->orWhere('email', 'LIKE', "%{$request->search}%");
+                });
+            })
+            ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->is_active));
     }
 }

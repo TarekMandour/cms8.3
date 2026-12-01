@@ -3,16 +3,22 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Http\Request;
 use App\Http\Requests\RoleRequest;
+use App\Models\Admin;
+use App\Traits\BulkDestroy;
+use App\Traits\DatatableColumns;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\Facades\DataTables;
 
 class RolesController extends Controller
 {
+    use BulkDestroy, DatatableColumns;
+
     protected $viewPath = 'admin.role';
+
     private $route = 'admin.roles';
 
     private $objectModel = Role::class;
@@ -24,128 +30,86 @@ class RolesController extends Controller
 
     public function index(Request $request)
     {
-        $data = $this->objectModel::get();
-
         if ($request->ajax()) {
-            $data = $this->objectModel::query();
-            $data = $data->orderBy('id', 'DESC');
+            $data = $this->objectModel::query()
+                ->where('guard_name', 'admin')
+                ->when($request->filled('search'), fn ($query) => $query->where('name', 'LIKE', "%{$request->search}%"))
+                ->orderBy('id', 'DESC');
 
-            return Datatables::of($data)
-            ->addIndexColumn()
-                ->addColumn('checkbox', function($row){
-                    $checkbox = '<div class="form-check form-check-sm p-3 form-check-custom form-check-solid">
-                                    <input class="form-check-input" type="checkbox" value="'.$row->id.'" />
-                                </div>';
-                    return $checkbox;
-                })
-                ->addColumn('actions', function($row){
-                    $actions = '<div class="ms-2">
-                                <a href="'.route($this->route.'.edit', $row->id).'" class="btn btn-sm btn-icon btn-info btn-active-dark me-2" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">
-                                    <i class="bi bi-pencil-square fs-1x"></i>
-                                </a>
-                            </div>';
-                    return $actions;
-                })
-                ->filter(function ($instance) use ($request) {
-                    if (!empty($request->get('search'))) {
-                            $instance->where(function($w) use($request){
-                            $search = $request->get('search');
-                            $w->where('name', 'LIKE', "%$search%");
-                        });
-                    }
-                })
-                ->rawColumns(['checkbox','actions'])
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('checkbox', fn ($row) => $this->checkboxColumn($row))
+                ->addColumn('actions', fn ($row) => $row->name === Admin::SUPER_ADMIN_ROLE ? '' : $this->editLinkColumn($row))
+                ->rawColumns(['checkbox', 'actions'])
                 ->make(true);
         }
 
-        return view($this->viewPath .'.index');
-    }
-
-    public function show($id)
-    {
-        $data = $this->objectModel::find($id);
-        return view($this->viewPath .'.show', compact('data'));
+        return view($this->viewPath.'.index');
     }
 
     public function create()
     {
-        return view($this->viewPath .'.create');
+        return view($this->viewPath.'.create');
     }
 
     public function store(RoleRequest $request)
     {
+        $role = $this->objectModel::create([
+            'name' => $request->validated()['name'],
+            'guard_name' => 'admin',
+        ]);
 
-        $data = $request->validated();
+        $role->syncPermissions($this->requestedPermissions($request));
 
-        try {
-            if(!empty($request->permissions)) {
-                $role = $this->objectModel::create($data);
-                $permissions = Permission::whereIn('id', $request->permissions)->get();
-                $permissionNames = $permissions->pluck('name')->toArray();
-                $role->givePermissionTo($permissions);
-            } else {
-                $role = $this->objectModel::create($data);
-                $role->givePermissionTo([]);
-            }
-                $role->save();
-    
-                return redirect(route($this->route . '.index'))->with('message', __('lang.add_success'))->with('status', 'success');
-          } catch (\Exception $ex) {
-              return redirect(route($this->route . '.index'))->with('message', __('lang.error'))->with('status', 'error');
-          }
-        
-        return redirect(route($this->route . '.index'))->with('message', __('lang.add_success'))->with('status', 'success');
+        return redirect(route($this->route.'.index'))->with('message', __('lang.add_success'))->with('status', 'success');
     }
 
     public function edit($id)
     {
-        $data = $this->objectModel::find($id);
-        return view($this->viewPath .'.edit', compact('data'));
+        $data = $this->editableRole($id);
+
+        return view($this->viewPath.'.edit', compact('data'));
     }
 
     public function update(RoleRequest $request)
     {
+        $role = $this->editableRole($request->id);
 
-        $data = $request->validated();
+        $role->update(['name' => $request->validated()['name']]);
+        $role->syncPermissions($this->requestedPermissions($request));
 
-        $role = $this->objectModel::whereId($request->id)->first();
-
-        try {
-
-            if($role->name != $request->name) {
-                $role->update($data);
-            }
-    
-            if(!empty($request->permissions)) {
-              $permissions = Permission::whereIn('id', $request->permissions)->get();
-    
-              $permissionNames = $permissions->pluck('name')->toArray();
-    
-              $role->syncPermissions($permissionNames);
-            } else {
-              $role->syncPermissions([]);
-            }
-    
-    
-            $role->save();
-            return redirect(route($this->route . '.index'))->with('message', __('lang.update_success'))->with('status', 'success');
-    
-          } catch (\Exception $ex) {
-              return redirect(route($this->route . '.index'))->with('message', __('lang.error'))->with('status', 'error');
-          }
-
-        return redirect(route($this->route . '.index'))->with('message', __('lang.update_success'))->with('status', 'success');
+        return redirect(route($this->route.'.index'))->with('message', __('lang.update_success'))->with('status', 'success');
     }
 
-    public function destroy(Request $request)
-    {   
+    /**
+     * The super admin role can never be deleted.
+     */
+    protected function deletableIds(array $ids): array
+    {
+        $protected = $this->objectModel::where('name', Admin::SUPER_ADMIN_ROLE)->pluck('id')->all();
 
-        try{
-            $this->objectModel::whereIn('id',$request->id)->delete();
-        } catch (\Exception $e) {
-            return response()->json(['message' => __('lang.error')]);
-        }
-        return response()->json(['message' => __('lang.success')]);
+        return array_values(array_diff($ids, $protected));
+    }
 
+    /**
+     * The super admin role is managed by the system and cannot be edited.
+     */
+    private function editableRole($id): Role
+    {
+        $role = $this->objectModel::where('guard_name', 'admin')->findOrFail($id);
+
+        abort_if($role->name === Admin::SUPER_ADMIN_ROLE, 403);
+
+        return $role;
+    }
+
+    /**
+     * @return Collection<int, Permission>
+     */
+    private function requestedPermissions(Request $request)
+    {
+        return Permission::where('guard_name', 'admin')
+            ->whereIn('id', (array) $request->input('permissions', []))
+            ->get();
     }
 }

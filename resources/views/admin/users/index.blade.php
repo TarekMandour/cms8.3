@@ -5,7 +5,7 @@
 @endphp
 
 @section('css')
-<link href="{{asset('dash/assets/plugins/custom/datatables/datatables.bundle.rtl.css')}}" rel="stylesheet" type="text/css" />
+<link href="{{asset('dash/assets/plugins/custom/datatables/datatables.bundle'.(isArabic() ? '.rtl' : '').'.css')}}" rel="stylesheet" type="text/css" />
 @endsection
 
 @section('style')
@@ -171,127 +171,26 @@
 
 @section('script')
 <script src="{{asset('dash/assets/plugins/custom/datatables/datatables.bundle.js')}}"></script>
+<script src="{{asset('dash/assets/js/crud-list.js')}}"></script>
+@include('admin.layout.crud-messages')
 
 <script>
 $(function () {
-    
-    var table = $('#kt_table_list').DataTable({
-        processing: false,
-        searching: false,
-        serverSide: true,
-        pageLength: 10,
-        sort: false,
-        language: {
-            "loadingRecords": "{{ __('lang.loadingRecords') }}"
-        },
-        ajax: {
-            url: "{{ route($route.'.index') }}",
-            data: function (d) {
-                d.search = $('#search').val();
-                d.is_active = $('#is_active').val();
-            }
-        },
-        lengthMenu: [
-            [10, 25, 50, 100],
-            ['10', '25', '50', '100']
-        ],
+    initCrudList({
+        url: "{{ route($route.'.index') }}",
+        exportUrl: "{{ route($route.'.export') }}",
+        deleteUrl: "{{ route($route.'.delete') }}",
+        filters: ['#is_active'],
+        messages: window.crudMessages,
         columns: [
             {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
-            {data: 'checkbox', name: 'checkbox'},
+            {data: 'checkbox', name: 'checkbox', orderable: false, searchable: false},
             {data: 'name', name: 'name'},
             {data: 'phone', name: 'phone'},
             {data: 'is_active', name: 'is_active'},
-            {data: 'action', name: 'action', orderable: false, searchable: false},
+            {data: 'action', name: 'action', orderable: false, searchable: false}
         ]
     });
-
-    const filterSearch = document.querySelector('[data-kt-db-table-filter="search"]');
-    filterSearch.addEventListener('keyup', function (e) {
-        table.draw();
-    });
-    
-    $('#filter-form').on('submit', function(e) {
-        e.preventDefault();
-        table.ajax.reload();
-    });
-    
-    $('#filter-form').on('reset', function(e) {
-        e.preventDefault();
-        $(this).find('input, select').val('');
-        table.ajax.reload();
-    });
-
-    $("#btn_export").click(function (event) {
-        event.preventDefault();
-
-
-        var params = {
-            is_active : $('#is_active').val()
-        };
-
-        window.location = "{{ route($route.'.export') }}?" + $.param(params);
-
-    });
-
-    $("#btn_delete").click(function (event) {
-        event.preventDefault();
-        var checkIDs = $("#kt_table_list input:checkbox:checked").map(function () {
-            return $(this).val();
-        }).get(); // <----
-
-        if (checkIDs.length > 0) {
-            var token = $(this).data("token");
-
-            const button = document.getElementById('kt_docs_sweetalert_html');
-
-            Swal.fire({
-                title: "{{ __('lang.confirm_delete') }}",
-                text: "{{ __('lang.cannot_restore') }}",
-                icon: "info",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "{{ __('lang.confirm') }}",
-                cancelButtonText: "{{ __('lang.cancel') }}",
-                customClass: {
-                    confirmButton: "btn btn-primary",
-                    cancelButton: 'btn btn-danger'
-                }
-            }).then(function (isConfirm) {
-                if (isConfirm.value) {
-                    $.ajax(
-                        {
-                            url: "{{route($route.'.delete')}}",
-                            type: 'post',
-                            dataType: "JSON",
-                            data: {
-                                "id": checkIDs,
-                                "_method": 'post',
-                                "_token": token,
-                            },
-                            success: function (data) {
-                                if (data.message == "success") {
-                                    table.draw();
-                                    toastr.success("", "{{ __('lang.deleted_successfully') }}");
-                                } else {
-                                    toastr.success("", "{{ __('lang.delete_failed') }}");
-                                }
-                            },
-                            fail: function (xhrerrorThrown) {
-                                toastr.success("", "{{ __('lang.delete_failed') }}");
-                            }
-                        });
-                } else {
-                    toastr.error("", "{{ __('lang.delete_cancelled') }}");
-                }
-            });
-
-        } else {
-            toastr.error("", "{{ __('lang.select_items_first') }}");
-        }
-    });
-
 });
-
-
 </script>
 @endsection

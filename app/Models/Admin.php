@@ -17,7 +17,14 @@ class Admin extends Authenticatable implements HasMedia
 {
     use HasApiTokens, HasFactory, HasRoles, InteractsWithMedia, Notifiable, SoftDeletes;
 
+    public const SUPER_ADMIN_ROLE = 'super admin';
+
     protected $guard_name = 'admin';
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole(self::SUPER_ADMIN_ROLE);
+    }
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 

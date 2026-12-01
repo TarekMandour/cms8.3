@@ -7,11 +7,44 @@ if (! function_exists('setting')) {
 
     function setting($key, $default = null)
     {
-        $settings = Cache::rememberForever('settings', function () {
-            return Setting::pluck('value', 'key')->toArray();
-        });
+        try {
+            $settings = Cache::rememberForever(Setting::CACHE_KEY, function () {
+                return Setting::pluck('value', 'key')->toArray();
+            });
+        } catch (Throwable) {
+            return $default;
+        }
 
         return $settings[$key] ?? $default;
+    }
+
+}
+
+if (! function_exists('supportedLocales')) {
+
+    /**
+     * Locales enabled from the dashboard settings (falls back to config).
+     *
+     * @return array<int, string>
+     */
+    function supportedLocales(): array
+    {
+        $all = array_keys(config('app.available_locales', ['en' => 'English']));
+        $enabled = array_values(array_intersect(explode(',', (string) setting('locales', '')), $all));
+
+        return $enabled ?: array_values(array_intersect(config('app.supported_locales', ['en']), $all)) ?: ['en'];
+    }
+
+}
+
+if (! function_exists('defaultLocale')) {
+
+    function defaultLocale(): string
+    {
+        $supported = supportedLocales();
+        $default = setting('default_locale', config('app.locale'));
+
+        return in_array($default, $supported, true) ? $default : $supported[0];
     }
 
 }
@@ -40,7 +73,7 @@ if (! function_exists('localeUrl')) {
 
     function localeUrl(string $locale): string
     {
-        $supported = config('app.supported_locales', ['en']);
+        $supported = array_keys(config('app.available_locales', []));
         $segments = explode('/', trim(request()->path(), '/'));
 
         if (! empty($segments) && in_array($segments[0], $supported)) {

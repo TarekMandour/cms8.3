@@ -7,27 +7,24 @@ use Illuminate\Validation\Rule;
 
 class UsersRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * A user signs in with a phone or an email, so at least one is required.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'phone' => 'required|unique:users,phone,'.$this->id,
-            'password' => ['nullable','min:8',Rule::requiredIf($this->routeIs('admin.admins.store'))],
-            'email' => 'nullable',
-            'is_active' => 'nullable|in:active,inactive,suspended'
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'required_without:email', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($this->id)],
+            'email' => ['nullable', 'required_without:phone', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->id)],
+            'password' => ['nullable', 'min:8', Rule::requiredIf($this->routeIs('admin.users.store'))],
+            'is_active' => ['nullable', 'in:active,inactive,suspended'],
         ];
     }
 }

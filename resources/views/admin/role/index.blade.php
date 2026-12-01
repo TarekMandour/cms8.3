@@ -5,7 +5,7 @@
 @endphp
 
 @section('css')
-    <link href="{{asset('dash/assets/plugins/custom/datatables/datatables.bundle.rtl.css')}}" rel="stylesheet" type="text/css" />
+    <link href="{{asset('dash/assets/plugins/custom/datatables/datatables.bundle'.(isArabic() ? '.rtl' : '').'.css')}}" rel="stylesheet" type="text/css" />
 @endsection
 
 @section('style')
@@ -111,96 +111,23 @@
 
 @section('script')
 <script src="{{asset('dash/assets/plugins/custom/datatables/datatables.bundle.js')}}"></script>
+<script src="{{asset('dash/assets/js/crud-list.js')}}"></script>
+@include('admin.layout.crud-messages')
 
 <script>
-
-    $(function () {
-      
-        var table = $('#kt_table_list').DataTable({
-            processing: false,
-            searching: false,
-            serverSide: true,
-            pageLength: 10,
-            sort: false,
-            language: {
-                "loadingRecords": "{{ __('lang.loadingRecords') }}"
-            },
-            ajax: {
-                url: "{{ route($route.'.index') }}",
-                data: function (d) {
-                    d.search = $('#search').val()
-                }
-            },
-            columns: [
-                {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
-                {data: 'checkbox', name: 'checkbox'},
-                {data: 'name', name: 'name'},
-                {data: 'actions', name: 'actions'},
-            ]
-        });
-
-        table.buttons().container().appendTo($('.dbuttons'));
-        
-        const filterSearch = document.querySelector('[data-kt-db-table-filter="search"]');
-        filterSearch.addEventListener('keyup', function (e) {
-            table.draw();
-        });
-
-        $("#btn_delete").click(function(event){
-            event.preventDefault();
-            var checkIDs = $("#kt_table_list input:checkbox:checked").map(function(){
-            return $(this).val();
-            }).get(); // <----
-
-            if (checkIDs.length > 0) {
-                var token = $(this).data("token");
-                
-                Swal.fire({
-                    title: '{{ __("lang.confirm_delete") }}',
-                    text: "{{ __('lang.cannot_restore') }}",
-                    type: 'warning',
-                    showCancelButton: true,
-                    confirmButtonClass: 'btn btn-success',
-                    cancelButtonClass: 'btn btn-danger m-l-10',
-                    confirmButtonText: '{{ __("lang.confirm") }}',
-                    cancelButtonText: '{{ __("lang.cancel") }}'
-                }).then(function (isConfirm) {
-                    if (isConfirm.value) {
-                        $.ajax(
-                        {
-                            url: "{{route($route.'.delete')}}",
-                            type: 'post',
-                            dataType: "JSON",
-                            data: {
-                                "id": checkIDs,
-                                "_method": 'post',
-                                "_token": token,
-                            },
-                            success: function (data) {
-                                if(data.message == "success") {
-                                    table.draw();
-                                    toastr.success("", "{{ __('lang.deleted_successfully') }}");
-                                } else {
-                                    toastr.error("", "{{ __('lang.delete_failed') }}");
-                                }
-                            },
-                            fail: function(xhrerrorThrown){
-                                toastr.error("", "{{ __('lang.delete_failed') }}");
-                            }
-                        });
-                    } else {
-                        toastr.error("", "{{ __('lang.delete_cancelled') }}");
-                    }
-                });
-            } else {
-                toastr.error("", "{{ __('lang.select_items_first') }}");
-            }        
-
-        });
+$(function () {
+    initCrudList({
+        url: "{{ route($route.'.index') }}",
+        deleteUrl: "{{ route($route.'.delete') }}",
+        filters: [],
+        messages: window.crudMessages,
+        columns: [
+            {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
+            {data: 'checkbox', name: 'checkbox', orderable: false, searchable: false},
+            {data: 'name', name: 'name'},
+            {data: 'actions', name: 'actions', orderable: false, searchable: false}
+        ]
     });
-
-    
-
-
+});
 </script>
 @endsection

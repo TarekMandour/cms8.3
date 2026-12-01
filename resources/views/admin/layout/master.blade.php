@@ -7,6 +7,7 @@
 		<meta name="description" content="{{(App::getLocale() == 'ar') ? setting('description_ar') : setting('description_en')}}" />
 		<meta name="keywords" content="{{(App::getLocale() == 'ar') ? setting('keywords_ar') : setting('keywords_en')}}" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="csrf-token" content="{{ csrf_token() }}" />
 		<link rel="shortcut icon" href="{{settingMedia('fav')}}" />
 		
         @include('admin.layout.head')

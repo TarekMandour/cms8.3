@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminsController;
+use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PageController;
@@ -12,7 +13,7 @@ Route::middleware('setLocale')->group(function () {
 
     Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
-    Route::get('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     Route::group(['middleware' => ['admin']], function () {
 
@@ -66,6 +67,17 @@ Route::middleware('setLocale')->group(function () {
             Route::post('/delete', [NotificationController::class, 'destroy'])->name('delete')->middleware('permission:notifications delete');
             Route::get('/create', [NotificationController::class, 'create'])->name('create')->middleware('permission:notifications create');
             Route::post('/store', [NotificationController::class, 'store'])->name('store')->middleware('permission:notifications create');
+        });
+
+        // ── Categories (sample "modal" module) ────────────────────────────────
+        Route::name('categories.')->prefix('categories')->middleware('permission:categories view')->group(function () {
+            Route::get('/', [CategoriesController::class, 'index'])->name('index');
+            Route::get('/export', [CategoriesController::class, 'export'])->name('export');
+            Route::post('/import', [CategoriesController::class, 'import'])->name('import')->middleware('permission:categories create');
+            Route::post('/delete', [CategoriesController::class, 'destroy'])->name('delete')->middleware('permission:categories delete');
+            Route::post('/store', [CategoriesController::class, 'store'])->name('store')->middleware('permission:categories create');
+            Route::get('/edit/{id}', [CategoriesController::class, 'edit'])->name('edit')->middleware('permission:categories edit');
+            Route::post('/update', [CategoriesController::class, 'update'])->name('update')->middleware('permission:categories edit');
         });
 
         // ── Pages ─────────────────────────────────────────────────────────────

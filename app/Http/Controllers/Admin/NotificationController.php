@@ -3,14 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\NotificationRequest;
 use App\Models\Notification;
+use App\Traits\BulkDestroy;
+use App\Traits\DatatableColumns;
+use App\Traits\ExportsToExcel;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 
 class NotificationController extends Controller
 {
+    use BulkDestroy, DatatableColumns, ExportsToExcel;
+
     protected $viewPath = 'admin.notifications';
 
     private $route = 'admin.notifications';
@@ -24,37 +29,15 @@ class NotificationController extends Controller
 
     public function index(Request $request)
     {
-
         if ($request->ajax()) {
-            $data = $this->objectModel::query();
-            $data = $data->orderBy('id', 'DESC');
-
-            // Apply filters
-            if (! empty($request->search)) {
-                $data->where('title', 'LIKE', "%$request->search%");
-            }
-
-            if ($request->from_date && $request->to_date) {
-                $data->whereBetween('created_at', [$request->from_date, $request->to_date]);
-            }
+            $data = $this->filteredQuery($request)->orderBy('id', 'DESC');
 
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('checkbox', function ($row) {
-                    $checkbox = '<div class="form-check form-check-sm form-check-custom form-check-solid">
-                                    <input class="form-check-input" type="checkbox" value="'.$row->id.'" />
-                                </div>';
-
-                    return $checkbox;
-                })
-                ->addColumn('action', function ($row) {
-                    $btn = '';
-
-                    return $btn;
-                })
+                ->addColumn('checkbox', fn ($row) => $this->checkboxColumn($row))
+                ->addColumn('action', fn ($row) => '')
                 ->rawColumns(['action', 'checkbox'])
                 ->make(true);
-
         }
 
         return view($this->viewPath.'.index');
@@ -62,35 +45,16 @@ class NotificationController extends Controller
 
     public function export(Request $request)
     {
+        $rows = $this->filteredQuery($request)->get()->map(fn ($notification) => [
+            $notification->id, $notification->title, $notification->type, $notification->created_at,
+        ]);
 
-        $data = $this->objectModel::query();
-
-        if ($request->from_date && $request->to_date) {
-            $data->whereBetween('created_at', [$request->from_date, $request->to_date]);
-        }
-
-        $data = $data->get();
-
-        return Excel::download(new class($data) implements FromCollection
-        {
-            protected $data;
-
-            public function __construct($data)
-            {
-                $this->data = $data;
-            }
-
-            public function collection()
-            {
-                return collect($this->data);
-            }
-        }, 'file.xlsx');
-
+        return $this->downloadExcel('notifications.xlsx', ['ID', 'Title', 'Type', 'Date'], $rows);
     }
 
     public function show($id)
     {
-        $data = $this->objectModel::find($id);
+        $data = $this->objectModel::findOrFail($id);
 
         return view($this->viewPath.'.show', compact('data'));
     }
@@ -100,30 +64,23 @@ class NotificationController extends Controller
         return view($this->viewPath.'.create');
     }
 
-    public function store(Request $request)
+    public function store(NotificationRequest $request)
     {
-
-        if (! $request->title) {
-            return redirect()->back()->with('message', __('lang.title_required'))->with('status', 'error');
-        }
-
-        if (! $request->body) {
-            return redirect()->back()->with('message', __('lang.body_required'))->with('status', 'error');
-        }
+        $this->objectModel::create($request->validated() + [
+            'type' => 'general',
+            'admin_id' => Auth::guard('admin')->id(),
+        ]);
 
         return redirect(route($this->route.'.index'))->with('message', __('lang.add_success'))->with('status', 'success');
     }
 
-    public function destroy(Request $request)
+    private function filteredQuery(Request $request)
     {
-
-        try {
-            $this->objectModel::whereIn('id', $request->id)->delete();
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'error']);
-        }
-
-        return response()->json(['message' => 'success']);
-
+        return $this->objectModel::query()
+            ->when($request->filled('search'), fn ($query) => $query->where('title', 'LIKE', "%{$request->search}%"))
+            ->when(
+                $request->filled('from_date') && $request->filled('to_date'),
+                fn ($query) => $query->whereBetween('created_at', [$request->from_date, $request->to_date])
+            );
     }
 }

@@ -32,6 +32,9 @@ class PermissionSeeder extends Seeder
             // Pages
             'pages view', 'pages create', 'pages edit', 'pages delete',
 
+            // Categories
+            'categories view', 'categories create', 'categories edit', 'categories delete',
+
             // Roles
             'roles view', 'roles create', 'roles edit', 'roles delete',
         ];

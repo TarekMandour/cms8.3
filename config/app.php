@@ -80,7 +80,15 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
-    'supported_locales' => ['en', 'ar'],
+    // Every locale the project ships translations for. Which of them are enabled,
+    // and which one is the default, is controlled from the dashboard settings.
+    'available_locales' => [
+        'ar' => ['label' => 'lang.arabic', 'flag' => 'saudi-arabia', 'dir' => 'rtl'],
+        'en' => ['label' => 'lang.english', 'flag' => 'united-kingdom', 'dir' => 'ltr'],
+    ],
+
+    // Fallback used before the settings table is available.
+    'supported_locales' => ['ar', 'en'],
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

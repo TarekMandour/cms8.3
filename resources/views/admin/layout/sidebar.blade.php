@@ -37,7 +37,7 @@
                 @endcanany
 
                 {{-- ── Settings Management ────────────────────────────────────── --}}
-                @canany(['admins view', 'notifications view', 'pages view', 'roles view'])
+                @canany(['admins view', 'notifications view', 'pages view', 'roles view', 'categories view'])
                 <div class="menu-item pt-5">
                     <div class="menu-content">
                         <span class="menu-heading fw-bold fs-5">{{ __('lang.settings_management') }}</span>
@@ -69,6 +69,16 @@
                     <a class="menu-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}" href="{{route('admin.notifications.index')}}">
                         <span class="menu-icon"><i class="bi bi-bell-fill"></i></span>
                         <span class="menu-title">{{ __('lang.notifications') }}</span>
+                        <span class="menu-arrow"></span>
+                    </a>
+                </div>
+                @endcan
+
+                @can('categories view')
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{route('admin.categories.index')}}">
+                        <span class="menu-icon"><i class="bi bi-tags-fill"></i></span>
+                        <span class="menu-title">{{ __('lang.categories') }}</span>
                         <span class="menu-arrow"></span>
                     </a>
                 </div>
