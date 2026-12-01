@@ -80,6 +80,8 @@ Route::middleware('setLocale')->group(function () {
             Route::post('/update', [CategoriesController::class, 'update'])->name('update')->middleware('permission:categories edit');
         });
 
+        // <modules:routes>
+
         // ── Pages ─────────────────────────────────────────────────────────────
         Route::name('pages.')->prefix('pages')->middleware('permission:pages view')->group(function () {
             Route::get('/', [PageController::class, 'index'])->name('index');

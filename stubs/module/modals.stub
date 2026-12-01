@@ -1,0 +1,44 @@
+{{-- Add modal --}}
+<div class="modal fade" id="kt_modal_add" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-650px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="fw-bold">{{ __('lang.add_new') }}</h2>
+                <div class="btn btn-icon btn-sm btn-active-icon-primary" data-bs-dismiss="modal"><i class="ki-duotone ki-cross fs-1"><span class="path1"></span><span class="path2"></span></i></div>
+            </div>
+            <div class="modal-body px-5 my-7">
+                <form id="kt_modal_add_form" class="form" action="{{route($route.'.store')}}" method="POST">
+                    @csrf
+                    @include($viewPath.'.form')
+                    <div class="text-center pt-10">
+                        <button type="reset" class="btn btn-light me-3">{{ __('lang.cancel') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('lang.save') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Edit modal: the form is loaded with AJAX into .datae --}}
+<div class="modal fade" id="kt_modal_update" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-650px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="fw-bold">{{ __('lang.edit') }}</h2>
+                <div class="btn btn-icon btn-sm btn-active-icon-primary" data-bs-dismiss="modal"><i class="ki-duotone ki-cross fs-1"><span class="path1"></span><span class="path2"></span></i></div>
+            </div>
+            <div class="modal-body px-5 my-7">
+                <form id="kt_modal_update_form" class="form" action="{{route($route.'.update')}}" method="POST">
+                    @csrf
+                    <div class="datae"></div>
+                    <div class="text-center pt-10">
+                        <button type="reset" class="btn btn-light me-3">{{ __('lang.cancel') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('lang.save') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

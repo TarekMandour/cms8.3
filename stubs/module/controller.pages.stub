@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\[[Model]]Request;
+use App\Imports\[[Model]]Import;
+use App\Models\[[Model]];
+use App\Traits\BulkDestroy;
+use App\Traits\CrudResponses;
+use App\Traits\DatatableColumns;
+use App\Traits\ExportsToExcel;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\Facades\DataTables;
+
+/**
+ * "Pages" style: separate create and edit pages (for larger forms).
+ */
+class [[Models]]Controller extends Controller
+{
+    use BulkDestroy, CrudResponses, DatatableColumns, ExportsToExcel;
+
+    protected $viewPath = 'admin.[[models]]';
+
+    private $route = 'admin.[[models]]';
+
+    private $objectModel = [[Model]]::class;
+
+    public function __construct([[Model]] $model)
+    {
+        $this->objectModel = $model;
+    }
+
+    public function index(Request $request)
+    {
+        if ($request->ajax()) {
+            $data = $this->filteredQuery($request)->orderBy('id', 'DESC');
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('checkbox', fn ($row) => $this->checkboxColumn($row))
+                ->addColumn('is_active', fn ($row) => $this->statusBadgeColumn($row->is_active))
+                ->addColumn('action', fn ($row) => $this->editLinkColumn($row))
+                ->rawColumns(['action', 'checkbox', 'is_active'])
+                ->make(true);
+        }
+
+        return view($this->viewPath.'.index');
+    }
+
+    public function export(Request $request)
+    {
+        $rows = $this->filteredQuery($request)->get()->map(fn ($row) => [
+            [[exportRow]]
+        ]);
+
+        return $this->downloadExcel('[[models]].xlsx', [[[exportHeadings]]], $rows);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => ['required', 'mimes:xlsx,xls,csv,txt', 'max:10240'],
+        ]);
+
+        Excel::import(new [[Model]]Import, $request->file('file'));
+
+        return redirect(route($this->route.'.index'))->with('message', __('lang.import_success'))->with('status', 'success');
+    }
+
+    public function create()
+    {
+        return view($this->viewPath.'.create');
+    }
+
+    public function store([[Model]]Request $request)
+    {
+        $this->objectModel::create($request->validated());
+
+        return $this->savedResponse($request, 'lang.add_success');
+    }
+
+    public function edit($id)
+    {
+        $data = $this->objectModel::findOrFail($id);
+
+        return view($this->viewPath.'.edit', compact('data'));
+    }
+
+    public function update([[Model]]Request $request)
+    {
+        $this->objectModel::findOrFail($request->id)->update($request->validated());
+
+        return $this->savedResponse($request, 'lang.update_success');
+    }
+
+    private function filteredQuery(Request $request)
+    {
+        return $this->objectModel::query()
+            ->when($request->filled('search'), fn ($query) => $query->where('[[searchColumn]]', 'LIKE', "%{$request->search}%"))
+            ->when($request->filled('is_active'), fn ($query) => $query->where('is_active', $request->is_active));
+    }
+}

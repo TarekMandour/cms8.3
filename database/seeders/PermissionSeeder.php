@@ -37,6 +37,8 @@ class PermissionSeeder extends Seeder
 
             // Roles
             'roles view', 'roles create', 'roles edit', 'roles delete',
+
+            // <modules:permissions>
         ];
 
         foreach ($allPermissions as $permission) {

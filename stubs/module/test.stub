@@ -1,0 +1,106 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\[[Model]];
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\ActsAsAdmin;
+use Tests\TestCase;
+
+class [[Models]]Test extends TestCase
+{
+    use ActsAsAdmin, RefreshDatabase;
+
+    public function test_guest_is_redirected_to_login(): void
+    {
+        $this->get('/en/admin/[[models]]')->assertRedirect();
+    }
+
+    public function test_admin_without_permission_is_forbidden(): void
+    {
+        $admin = $this->createAdmin(['users view']);
+
+        $this->actingAs($admin, 'admin')->get('/en/admin/[[models]]')->assertForbidden();
+    }
+
+    public function test_list_page_and_datatable_data_are_returned(): void
+    {
+        $admin = $this->createAdmin();
+        [[Model]]::factory()->count(3)->create();
+
+        $this->actingAs($admin, 'admin')->get('/en/admin/[[models]]')->assertOk();
+
+        $this->actingAs($admin, 'admin')
+            ->get('/en/admin/[[models]]', $this->ajaxHeaders())
+            ->assertOk()
+            ->assertJsonCount(3, 'data');
+    }
+
+    public function test_a_record_can_be_stored(): void
+    {
+        $admin = $this->createAdmin();
+        $payload = [[Model]]::factory()->make()->toArray();
+
+        $this->actingAs($admin, 'admin')
+            ->post('/en/admin/[[models]]/store', $payload, $this->ajaxHeaders())
+            ->assertOk();
+
+        $this->assertSame(1, [[Model]]::count());
+    }
+
+    public function test_validation_errors_are_returned(): void
+    {
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin, 'admin')
+            ->post('/en/admin/[[models]]/store', ['is_active' => 'active'], $this->ajaxHeaders())
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('[[firstField]]');
+    }
+
+    public function test_a_record_can_be_updated(): void
+    {
+        $admin = $this->createAdmin();
+        $record = [[Model]]::factory()->create();
+        $payload = [[Model]]::factory()->make(['is_active' => 'inactive'])->toArray() + ['id' => $record->id];
+
+        $this->actingAs($admin, 'admin')
+            ->post('/en/admin/[[models]]/update', $payload, $this->ajaxHeaders())
+            ->assertOk();
+
+        $this->assertSame('inactive', $record->fresh()->is_active);
+    }
+
+    public function test_records_can_be_deleted_in_bulk(): void
+    {
+        $admin = $this->createAdmin();
+        $records = [[Model]]::factory()->count(2)->create();
+
+        $this->actingAs($admin, 'admin')
+            ->post('/en/admin/[[models]]/delete', ['id' => $records->pluck('id')->all()], $this->ajaxHeaders())
+            ->assertJson(['message' => 'success']);
+
+        $this->assertSame(0, [[Model]]::count());
+    }
+
+    public function test_delete_requires_the_delete_permission(): void
+    {
+        $admin = $this->createAdmin(['[[perm]] view']);
+        $record = [[Model]]::factory()->create();
+
+        $this->actingAs($admin, 'admin')
+            ->post('/en/admin/[[models]]/delete', ['id' => [$record->id]], $this->ajaxHeaders())
+            ->assertForbidden();
+    }
+
+    public function test_export_downloads_a_file(): void
+    {
+        $admin = $this->createAdmin();
+        [[Model]]::factory()->create();
+
+        $this->actingAs($admin, 'admin')
+            ->get('/en/admin/[[models]]/export')
+            ->assertOk()
+            ->assertDownload('[[models]].xlsx');
+    }
+}
