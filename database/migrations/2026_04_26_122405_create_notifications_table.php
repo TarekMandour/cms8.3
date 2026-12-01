@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->longText('body');
-            $table->enum('type',['daily','blog','walls','chat','exam','other'])->default('other');
+            $table->string('type')->default('general');
             $table->foreignId('admin_id')->constrained()->cascadeOnDelete()->cascadeOnUpdate();
             $table->timestamps();
         });

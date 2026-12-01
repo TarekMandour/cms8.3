@@ -3,18 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\App;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Setting extends Model implements HasMedia
 {
-    use  InteractsWithMedia;
+    use InteractsWithMedia;
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
-    public function registerMediaCollections(Media $media = null): void
+    public function registerMediaCollections(?Media $media = null): void
     {
         $this->addMediaCollection('logo')
             ->singleFile();
@@ -28,16 +27,4 @@ class Setting extends Model implements HasMedia
         $this->addMediaCollection('breadcrumb')
             ->singleFile();
     }
-
-    public function translations()
-    {
-        return $this->hasMany(SettingTranslation::class);
-    }
-
-    public function translation()
-    {
-        return $this->hasOne(SettingTranslation::class)
-            ->where('locale', app()->getLocale());
-    }
-
 }

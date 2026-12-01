@@ -94,9 +94,9 @@
                     <!--end::Menu-->
                 </div>
                 <!--end::Wrapper-->
-                @haspermission('employee add', 'admin')
+                @can('admins create')
                 <a href="{{route($route.'.create')}}" class="btn btn-dark fw-bold"><i class="ki-duotone ki-plus fs-2"></i> {{ __('lang.add_new') }}</a>
-                @endhaspermission
+                @endcan
 
             </div>
             <!--end::Actions-->

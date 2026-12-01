@@ -1,17 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminsController;
-use App\Http\Controllers\Admin\AnalysisController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PageController;
-use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\UsersController;
-use App\Http\Controllers\Admin\WatchlistController;
 use App\Http\Controllers\Auth\AdminAuthController;
-use App\Http\Controllers\Admin\IntradayAutoScanController;
-use App\Http\Controllers\Admin\CryptoSwingSyncController;
-use App\Http\Controllers\Admin\ScalpingAutoScanController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('setLocale')->group(function () {
@@ -25,7 +19,7 @@ Route::middleware('setLocale')->group(function () {
         Route::get('/', [DashboardController::class, 'index']);
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-        // ── Admins (employees) ────────────────────────────────────────────────
+        // ── Admins ────────────────────────────────────────────────
         Route::name('admins.')->prefix('admins')->middleware('permission:admins view')->group(function () {
             Route::get('/', [AdminsController::class, 'index'])->name('index');
             Route::get('/export', [AdminsController::class, 'export'])->name('export');

@@ -1,8 +1,9 @@
 <?php
+
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 
-if (!function_exists('setting')) {
+if (! function_exists('setting')) {
 
     function setting($key, $default = null)
     {
@@ -15,17 +16,18 @@ if (!function_exists('setting')) {
 
 }
 
-if (!function_exists('settingMedia')) {
+if (! function_exists('settingMedia')) {
 
     function settingMedia($key, $default = null)
     {
-        $settings = Setting::where('key', $key)->first()->getFirstMediaUrl($key);
-        return $settings ?? $default;
+        $url = Setting::where('key', $key)->first()?->getFirstMediaUrl($key);
+
+        return $url ?: $default;
     }
 
 }
 
-if (!function_exists('isArabic')) {
+if (! function_exists('isArabic')) {
 
     function isArabic(): bool
     {
@@ -34,18 +36,18 @@ if (!function_exists('isArabic')) {
 
 }
 
-if (!function_exists('localeUrl')) {
+if (! function_exists('localeUrl')) {
 
     function localeUrl(string $locale): string
     {
         $supported = config('app.supported_locales', ['en']);
-        $segments  = explode('/', trim(request()->path(), '/'));
+        $segments = explode('/', trim(request()->path(), '/'));
 
-        if (!empty($segments) && in_array($segments[0], $supported)) {
+        if (! empty($segments) && in_array($segments[0], $supported)) {
             array_shift($segments);
         }
 
-        $newPath = $locale . (count($segments) && $segments[0] !== '' ? '/' . implode('/', $segments) : '');
+        $newPath = $locale.(count($segments) && $segments[0] !== '' ? '/'.implode('/', $segments) : '');
 
         return url($newPath);
     }

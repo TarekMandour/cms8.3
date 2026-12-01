@@ -2,28 +2,28 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class PermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $allPermissions = [
             // Dashboard
             'dashboard view',
 
-            //Settings
+            // Settings
             'settings edit',
 
             // Users
             'users view', 'users create', 'users edit', 'users delete',
 
-            // Admins (employees)
+            // Admins
             'admins view', 'admins create', 'admins edit', 'admins delete',
 
             // Notifications
@@ -34,9 +34,6 @@ class PermissionSeeder extends Seeder
 
             // Roles
             'roles view', 'roles create', 'roles edit', 'roles delete',
-
-            // Settings (legacy)
-            'setting', 'employee list', 'employee add',
         ];
 
         foreach ($allPermissions as $permission) {
@@ -56,7 +53,5 @@ class PermissionSeeder extends Seeder
 
         $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'admin']);
         $adminRole->syncPermissions(array_values($adminPermissions));
-
-        $driverRole = Role::firstOrCreate(['name' => 'driver', 'guard_name' => 'admin']);
     }
 }

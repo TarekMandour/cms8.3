@@ -163,7 +163,6 @@
                                 </div>
                             </th>
                             <th class="text-start">{{__('lang.title')}}</th>
-                            <th class="text-start">{{__('lang.student')}}</th>
                             <th class="text-start min-w-100px">{{__('lang.actions')}}</th>
                         </tr>
                     </thead>
@@ -212,7 +211,6 @@ $(function () {
             {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
             {data: 'checkbox', name: 'checkbox'},
             {data: 'title', name: 'title'},
-            {data: 'student', name: 'student'},
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ]
     });

@@ -22,32 +22,13 @@ if (isset($data)) {
 
 // Module label map (falls back to ucfirst of module key)
 $moduleLabels = [
-    'dashboard'        => __('lang.dashboard'),
-    'classrooms'       => __('lang.classrooms'),
-    'messages'         => __('lang.messages'),
-    'questions'        => __('lang.questions'),
-    'exams'            => __('lang.exams'),
-    'wallas'           => __('lang.wallas'),
-    'blogs'            => __('lang.blogs'),
-    'users'            => __('lang.users'),
-    'students'         => __('lang.students'),
-    'degrees'          => __('lang.degrees'),
-    'dailyreports'     => __('lang.daily_reports'),
-    'absences'         => __('lang.absences'),
-    'buses'            => __('lang.buses'),
-    'student-reviews'  => __('lang.student_reviews'),
-    'student-payments' => __('lang.student_payments'),
-    'payment-fees'     => __('lang.payment_fees'),
-    'admins'           => __('lang.admins'),
-    'levels'           => __('lang.levels'),
-    'subjects'         => __('lang.subjects'),
-    'sections'         => __('lang.sections'),
-    'notifications'    => __('lang.notifications'),
-    'pages'            => __('lang.pages'),
-    'scratchvideos'    => __('lang.scratch_videos'),
-    'roles'            => __('lang.roles'),
-    'setting'          => __('lang.settings'),
-    'employee'         => __('lang.admins'),
+    'dashboard'     => __('lang.dashboard'),
+    'users'         => __('lang.users'),
+    'admins'        => __('lang.admins'),
+    'roles'         => __('lang.roles'),
+    'notifications' => __('lang.notifications'),
+    'pages'         => __('lang.pages'),
+    'settings'      => __('lang.settings'),
 ];
 
 // Action label map
@@ -56,8 +37,6 @@ $actionLabels = [
     'create' => __('lang.create'),
     'edit'   => __('lang.edit'),
     'delete' => __('lang.delete'),
-    'list'   => __('lang.view'),
-    'add'    => __('lang.create'),
 ];
 @endphp
 

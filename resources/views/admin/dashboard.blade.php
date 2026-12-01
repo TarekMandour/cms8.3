@@ -20,41 +20,12 @@
 @section('content')
 <div class="content flex-column-fluid" id="kt_content">
 
-    <!--begin::Thndr token control-->
     <div class="card">
-        <!--begin::Header-->
-        <div class="card-header align-items-center py-5 gap-2 gap-md-5">
-            <div class="card-title align-items-start flex-column">
-                <div class="d-flex align-items-center">
-                    <i class="bi bi-droplet-half text-primary fs-2 me-3"></i>
-                    <h3 class="fw-bold my-0">{{ __('lang.thndr_title') }}</h3>
-                </div>
-                <span class="text-muted mt-2 ms-8">{{ __('lang.thndr_subtitle') }}</span>
-            </div>
-            <div class="card-toolbar">
-                <button type="button" class="btn btn-success fw-bold me-2" id="btn_thndr_start" data-token="{{ csrf_token() }}">
-                    <i class="bi bi-play-fill fs-4 me-1"></i>{{ __('lang.thndr_start') }}
-                </button>
-                <button type="button" class="btn btn-danger fw-bold" id="btn_thndr_stop" data-token="{{ csrf_token() }}">
-                    <i class="bi bi-stop-fill fs-4 me-1"></i>{{ __('lang.thndr_stop') }}
-                </button>
-            </div>
+        <div class="card-body py-10 text-center">
+            <h3 class="fw-bold mb-2">{{ __("lang.welcome") }}, {{ Auth::guard("admin")->user()->name }}</h3>
+            <span class="text-muted">{{ setting(app()->getLocale() == "ar" ? "name_ar" : "name_en") }}</span>
         </div>
-        <!--end::Header-->
-        <!--begin::Body-->
-        <div class="card-body pt-4">
-            <div class="row g-7">
-                <div class="col-md-6">
-
-                </div>
-                <div class="col-md-6 d-flex flex-column justify-content-center align-items-md-end">
-                    
-                </div>
-            </div>
-        </div>
-        <!--end::Body-->
     </div>
-
 
 </div>{{-- end kt_content --}}
 @endsection
