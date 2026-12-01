@@ -1,0 +1,9 @@
+
+    public function test_create_and_edit_pages_render(): void
+    {
+        $admin = $this->createAdmin();
+        $record = [[Model]]::factory()->create();
+
+        $this->actingAs($admin, 'admin')->get('/en/admin/[[models]]/create')->assertOk();
+        $this->actingAs($admin, 'admin')->get('/en/admin/[[models]]/edit/'.$record->id)->assertOk();
+    }

@@ -132,7 +132,9 @@ class MakeModule extends Command
             'app/Http/Requests/'.$t['Model'].'Request.php' => $this->render('request'),
             'app/Imports/'.$t['Model'].'Import.php' => $this->render('import'),
             'app/Http/Controllers/Admin/'.$t['Models'].'Controller.php' => $this->render($pages ? 'controller.pages' : 'controller.modal'),
-            'tests/Feature/'.$t['Models'].'Test.php' => $this->render('test'),
+            'tests/Feature/'.$t['Models'].'Test.php' => $this->render('test', [
+                'pagesTests' => $pages ? $this->render('test-pages') : '',
+            ]),
             $views.'/form.blade.php' => $this->render('form'),
             $views.'/index.blade.php' => $this->indexView($pages),
         ];
