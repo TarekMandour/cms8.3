@@ -194,9 +194,9 @@
                 <!--end::Label-->
             </div>
             <div class="col-md-9">
-                <select class="form-select mb-2" data-control="select2" name="role_id" data-hide-search="true" data-placeholder="{{ __('lang.choose') }} ..." id="kt_ecommerce_add_category_store_template">
+                <select class="form-select mb-2" data-control="select2" name="role" data-hide-search="true" data-placeholder="{{ __('lang.choose') }} ..." id="kt_ecommerce_add_category_store_template">
                     @foreach (Spatie\Permission\Models\Role::all() as $item=>$row)
-                        <option value="{{$row->id}}" {{ ( isset($data->role_id) && $row->id == $data->role_id) ? 'selected' : '' }}>{{$row->name}}</option>
+                        <option value="{{$row->id}}" {{ (string) old('role', isset($data) ? $data->roles->first()?->id : '') === (string) $row->id ? 'selected' : '' }}>{{$row->name}}</option>
                     @endforeach
                 </select>
             </div>

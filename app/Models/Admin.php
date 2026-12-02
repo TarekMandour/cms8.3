@@ -11,7 +11,6 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
 
 class Admin extends Authenticatable implements HasMedia
@@ -28,11 +27,6 @@ class Admin extends Authenticatable implements HasMedia
     }
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
-
-    public function roleAuth()
-    {
-        return $this->belongsTo(Role::class, 'role_id');
-    }
 
     public function registerMediaCollections(?Media $media = null): void
     {

@@ -20,7 +20,6 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->enum('is_active', ['inactive', 'active', 'suspended'])->default('active');
-            $table->tinyInteger('role_id')->default(1);
             $table->text('fc_token')->nullable();
             $table->text('token')->nullable();
             $table->softDeletes();

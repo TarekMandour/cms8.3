@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Admin;
+use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
 class AdminSeeder extends Seeder
@@ -20,7 +20,6 @@ class AdminSeeder extends Seeder
             'phone' => '0100100100',
             'password' => bcrypt('password'),
             'is_active' => 'active',
-            'role_id' => 1,
         ]);
 
         $role = Role::find(1);

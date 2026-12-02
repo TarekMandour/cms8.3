@@ -68,9 +68,9 @@ class AdminsController extends Controller
 
     public function store(AdminsRequest $request)
     {
-        $role = $this->assignableRole($request->role_id);
+        $role = $this->assignableRole($request->role);
 
-        $data = $request->safe()->except('image');
+        $data = $request->safe()->except('image', 'role');
         $data['password'] = Hash::make($request->password);
 
         $result = $this->objectModel::create($data);
@@ -90,9 +90,9 @@ class AdminsController extends Controller
     public function update(AdminsRequest $request)
     {
         $result = $this->editableAdmin($request->id);
-        $role = $this->assignableRole($request->role_id);
+        $role = $this->assignableRole($request->role);
 
-        $data = $request->safe()->except('image');
+        $data = $request->safe()->except('image', 'role');
 
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);

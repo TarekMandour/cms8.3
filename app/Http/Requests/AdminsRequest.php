@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class AdminsRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -27,10 +28,10 @@ class AdminsRequest extends FormRequest
             'job_title' => 'required|string|max:255',
             'email' => 'required|email|unique:admins,email,'.$this->id,
             'phone' => 'required|unique:admins,phone,'.$this->id,
-            'password' => ['nullable','min:8',Rule::requiredIf($this->routeIs('admin.admins.store'))],
+            'password' => ['nullable', 'min:8', Rule::requiredIf($this->routeIs('admin.admins.store'))],
             'is_active' => 'nullable|in:active,inactive,suspended',
             'image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg'],
-            'role_id' => 'required|exists:roles,id',
+            'role' => 'required|exists:roles,id',
         ];
     }
 }

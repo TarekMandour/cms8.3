@@ -98,12 +98,24 @@ class AdminCrudTest extends TestCase
 
         $this->actingAs($super, 'admin')->post('/en/admin/admins/update', [
             'id' => $target->id, 'name' => 'Updated', 'job_title' => 'Lead',
-            'email' => $target->email, 'phone' => $target->phone, 'role_id' => $newRole->id,
+            'email' => $target->email, 'phone' => $target->phone, 'role' => $newRole->id,
         ])->assertRedirect();
 
         $this->assertSame('Updated', $target->fresh()->name);
         $this->assertTrue($target->fresh()->hasRole('Support'));
         $this->assertFalse($target->fresh()->hasRole('admin'));
+    }
+
+    public function test_admin_edit_form_preselects_the_spatie_role(): void
+    {
+        $super = $this->createAdmin();
+        $target = Admin::factory()->create();
+        $role = Role::create(['name' => 'Support', 'guard_name' => 'admin']);
+        $target->assignRole($role);
+
+        $this->actingAs($super, 'admin')->get('/en/admin/admins/edit/'.$target->id)
+            ->assertOk()
+            ->assertSee('value="'.$role->id.'" selected', false);
     }
 
     public function test_role_permissions_can_be_changed(): void

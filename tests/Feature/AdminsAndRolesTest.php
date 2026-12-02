@@ -25,7 +25,7 @@ class AdminsAndRolesTest extends TestCase
             'phone' => '01000000001',
             'password' => 'secret-pass',
             'is_active' => 'active',
-            'role_id' => $role->id,
+            'role' => $role->id,
         ])->assertRedirect();
 
         $created = Admin::where('email', 'new@example.com')->firstOrFail();
@@ -43,7 +43,7 @@ class AdminsAndRolesTest extends TestCase
             'email' => 'sneaky@example.com',
             'phone' => '01000000002',
             'password' => 'secret-pass',
-            'role_id' => $superRole->id,
+            'role' => $superRole->id,
         ])->assertForbidden();
 
         $this->assertDatabaseMissing('admins', ['email' => 'sneaky@example.com']);
