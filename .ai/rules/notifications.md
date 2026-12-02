@@ -29,7 +29,8 @@ paths:
 The checkboxes for mail/push appear in the broadcast form only when enabled. `GeneralNotification::via()` is the single place that decides channels.
 
 ## Sending
-- Broadcast store -> `SendBroadcast` queued job -> chunks `User`/`Admin` (only `is_active = active`) by audience `users|admins|all` -> `notify(new GeneralNotification(title, body, channels))`, then stores `recipients_count` and `sent_at`.
+- Broadcast store -> `SendBroadcast` queued job -> chunks `User`/`Admin` (only `is_active = active`) by audience `users|admins|all|admin_roles|admin_permissions` -> `notify(new GeneralNotification(title, body, channels))`, then stores `recipients_count` and `sent_at`.
+- `admin_roles` / `admin_permissions` narrow the admin audience: the chosen names are validated against the `admin` guard (`role_names[]` / `permission_names[]`) and stored in `broadcasts.audience_filter` (JSON). Permission targeting matches permissions held via a role or directly, and always includes `super admin` (it passes every permission through `Gate::before`). Both are admin-only; app users have no roles.
 - `GeneralNotification` is queued (`ShouldQueue`): production needs `php artisan queue:work`. Tests use `QUEUE_CONNECTION=sync`.
 - The stored notification `data` is plain text (`title`, `body` without HTML, optional `url`); the HTML body is only kept on the `Broadcast`.
 - For application events (e.g. "order shipped") write a new `Notification` class modelled on `GeneralNotification`; do not abuse broadcasts.
