@@ -1,58 +1,70 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# قالب لوحة التحكم (CMS Starter Kit)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+قالب Laravel 13 جاهز لبدء أي مشروع: لوحة تحكم + API للتطبيقات، بأسلوب MVC بسيط **بدون طبقة خدمات**.
 
-## About Laravel
+- **لوحة التحكم:** Blade + jQuery + DataTables على قالب Metronic، بالعربية والإنجليزية (اللغات المفعّلة تُحدَّد من الإعدادات).
+- **المديرون والصلاحيات:** Spatie Permission (دور `super admin` يتجاوز كل الصلاحيات).
+- **وحدات جاهزة:** المستخدمون، المديرون، الأدوار، الصفحات، الإشعارات، الإعدادات، وموديول Categories كمثال حي.
+- **الإشعارات:** جرس داخل اللوحة (أساسي) + بريد وFCM اختياريان.
+- **API (`/api/v1`):** تسجيل ذاتي بالهاتف أو الإيميل، دخول بكلمة مرور أو OTP، الملف الشخصي، الإعدادات، الصفحات، الإشعارات، الأجهزة. توكنات Sanctum.
+- **مولّد الوحدات:** `php artisan make:module` ينشئ وحدة CRUD كاملة باختباراتها.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## المتطلبات
+PHP 8.3 (امتدادات Laravel المعتادة وGD لرفع الصور)، Composer، MySQL، وNode فقط إن عدّلت ملفات Vite (الواجهة الإدارية جاهزة في `public/dash`).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## التثبيت
 ```bash
-composer require laravel/boost --dev
+composer install
+cp .env.example .env          # ثم اضبط اسم قاعدة البيانات وبيانات الاتصال
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+```
+- الدخول: `/ar/admin/login` أو `/en/admin/login`.
+- بيانات المدير التجريبية: `admin@admin.com` / `password` (**غيّرها قبل أي نشر**).
+- القاعدة تجريبية: لإعادة بنائها `php artisan migrate:fresh --seed`.
+- العناوين دائماً بالشكل `/{اللغة}/admin/...`؛ العنوان بدون لغة يُحوَّل تلقائياً.
 
-php artisan boost:install
+## إنشاء وحدة جديدة
+```bash
+php artisan make:module Product \
+  --fields="name:string,sku:string,price:decimal,notes:text?,in_stock:boolean,released_at:date?" \
+  --label-en=Products --label-ar=المنتجات
+php artisan migrate
+php artisan db:seed --class=PermissionSeeder
+```
+- أنواع الحقول: `string text integer decimal boolean date email`، وعلامة `?` تجعل الحقل اختيارياً، والحقل الأول إلزامي دائماً.
+- `--pages` ينشئ صفحات إضافة وتعديل منفصلة بدل النوافذ المنبثقة. `--icon` لأيقونة القائمة. `--force` يعيد كتابة الملفات.
+- `--label-ar` اختياري؛ بدونه يظهر الاسم الإنجليزي في الواجهة العربية حتى تعدّله في `lang/ar/lang.php`.
+- الأمر يسجّل المسارات والصلاحيات والقائمة والترجمة تلقائياً، ويمكن تكراره دون تكرار التسجيل.
+
+## الإشعارات
+- جرس اللوحة يعمل دائماً. من قسم **الإشعارات** ترسل رسالة لمستخدمي التطبيق أو المديرين أو الجميع.
+- **البريد:** `NOTIFICATIONS_MAIL=true` مع إعدادات `MAIL_*` حقيقية.
+- **FCM (إشعارات الهاتف):** `composer require kreait/laravel-firebase`، ثم `NOTIFICATIONS_FCM=true` و`FIREBASE_CREDENTIALS=<مسار ملف الخدمة>`. التطبيق يسجّل رمز جهازه عبر `POST /api/v1/devices`.
+- الإرسال عبر الـ Queue: على الخادم شغّل `php artisan queue:work` (والإشعارات لن تصل بدونه عندما يكون `QUEUE_CONNECTION=database`).
+
+## الـ API
+- المسار الأساسي `/api/v1`، والرد دائماً `{status, message, data}` (مع `meta` للقوائم و`errors` لأخطاء التحقق). اللغة من الترويسة `Accept-Language`.
+- التسجيل: `auth/register` يرسل رمز OTP، ثم `auth/otp/verify` يؤكد الحساب ويعيد التوكن.
+- الدخول: `auth/login` (كلمة مرور) أو `auth/otp/request` + `auth/otp/verify` (رمز فقط). الاستعادة: `auth/password/forgot` + `auth/password/reset`.
+- البقية بتوكن (`Authorization: Bearer ...`): `me`، `me/password`، `notifications`، `devices`، `auth/logout`. العامة: `settings`، `pages`.
+- **إرسال الـ OTP:** افتراضياً يُكتب في `storage/logs/laravel.log` فقط. لتفعيل مزود رسائل نفّذ الواجهة `App\Contracts\OtpSender` وغيّر ربطها في `AppServiceProvider`.
+
+## الاختبارات والتنسيق
+```bash
+php artisan test --compact
+vendor/bin/pint --dirty --format agent
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## قائمة تجهيز مشروع جديد
+1. انسخ القالب، وغيّر `APP_NAME` وقاعدة البيانات و`APP_URL` في `.env`.
+2. غيّر بيانات المدير التجريبي (`database/seeders/AdminSeeder.php`) وأزل المستخدم التجريبي من `DatabaseSeeder` قبل النشر.
+3. من لوحة التحكم > الإعدادات: الاسم والشعار والاتصال، واللغات المفعّلة واللغة الافتراضية.
+4. موديول Categories مثال فقط: احذفه (الموديل والهجرة والكنترولر والعرض والاختبار والمسار والصلاحية وعنصر القائمة) إن لم يلزمك.
+5. فعّل البريد و/أو FCM إن احتاجهما المشروع، وحدّد مزود OTP.
+6. شغّل `queue:work` على الخادم، واضبط `APP_ENV=production` و`APP_DEBUG=false`.
+7. أنشئ وحدات المشروع بـ `make:module`.
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## توثيق المشروع للمطورين والمساعدات الذكية
+قواعد البنية والأسلوب في مجلد [`.ai/rules`](.ai/rules/index.md) (بالإنجليزية): ابدأ من `index.md` ثم `overview.md`. وقراءتها واجبة قبل تعديل المشروع.
