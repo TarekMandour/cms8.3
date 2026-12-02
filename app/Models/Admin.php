@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasDevices;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,7 +16,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class Admin extends Authenticatable implements HasMedia
 {
-    use HasApiTokens, HasFactory, HasRoles, InteractsWithMedia, Notifiable, SoftDeletes;
+    use HasApiTokens, HasDevices, HasFactory, HasRoles, InteractsWithMedia, Notifiable, SoftDeletes;
 
     public const SUPER_ADMIN_ROLE = 'super admin';
 
@@ -31,11 +32,6 @@ class Admin extends Authenticatable implements HasMedia
     public function roleAuth()
     {
         return $this->belongsTo(Role::class, 'role_id');
-    }
-
-    public function notifications()
-    {
-        return $this->hasMany(Notification::class, 'admin_id');
     }
 
     public function registerMediaCollections(?Media $media = null): void

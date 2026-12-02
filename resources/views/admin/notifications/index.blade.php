@@ -163,6 +163,9 @@
                                 </div>
                             </th>
                             <th class="text-start">{{__('lang.title')}}</th>
+                            <th class="text-start">{{__('lang.audience')}}</th>
+                            <th class="text-start">{{__('lang.recipients')}}</th>
+                            <th class="text-start">{{__('lang.sent_at')}}</th>
                             <th class="text-start min-w-100px">{{__('lang.actions')}}</th>
                         </tr>
                     </thead>
@@ -197,6 +200,9 @@ $(function () {
             {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
             {data: 'checkbox', name: 'checkbox', orderable: false, searchable: false},
             {data: 'title', name: 'title'},
+            {data: 'audience_label', name: 'audience', orderable: false, searchable: false},
+            {data: 'recipients_count', name: 'recipients_count'},
+            {data: 'sent', name: 'sent_at', orderable: false, searchable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false}
         ]
     });

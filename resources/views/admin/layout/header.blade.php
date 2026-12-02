@@ -106,6 +106,7 @@
                 <!--end::Menu-->
             </div>
             <!--end::Theme mode-->
+            @include('admin.layout.bell')
             <!--begin::User-->
             <div class="d-flex align-items-center ms-1" id="kt_header_user_menu_toggle">
                 <!--begin::User info-->

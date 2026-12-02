@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Broadcast extends Model
+{
+    public const AUDIENCE_USERS = 'users';
+
+    public const AUDIENCE_ADMINS = 'admins';
+
+    public const AUDIENCE_ALL = 'all';
+
+    public const AUDIENCES = [self::AUDIENCE_USERS, self::AUDIENCE_ADMINS, self::AUDIENCE_ALL];
+
+    protected $guarded = ['id', 'created_at', 'updated_at'];
+
+    protected function casts(): array
+    {
+        return [
+            'channels' => 'array',
+            'sent_at' => 'datetime',
+        ];
+    }
+
+    public function admin(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class);
+    }
+}

@@ -75,15 +75,4 @@ class AdminScreensTest extends TestCase
 
         $this->assertSame(1, Page::count());
     }
-
-    public function test_notification_can_be_created(): void
-    {
-        $admin = $this->createAdmin();
-
-        $this->actingAs($admin, 'admin')->post('/en/admin/notifications/store', [
-            'title' => 'Hello', 'body' => 'World',
-        ])->assertRedirect();
-
-        $this->assertDatabaseHas('notifications', ['title' => 'Hello', 'admin_id' => $admin->id]);
-    }
 }

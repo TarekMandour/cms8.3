@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminsController;
+use App\Http\Controllers\Admin\BroadcastsController;
 use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\UsersController;
 use App\Http\Controllers\Auth\AdminAuthController;
@@ -59,14 +60,21 @@ Route::middleware('setLocale')->group(function () {
             Route::post('/update', [UsersController::class, 'update'])->name('update')->middleware('permission:users edit');
         });
 
-        // ── Notifications ─────────────────────────────────────────────────────
+        // ── Bell (the signed-in admin's own notifications) ────────────────────
+        Route::name('inbox.')->prefix('inbox')->group(function () {
+            Route::get('/', [InboxController::class, 'index'])->name('index');
+            Route::post('/read-all', [InboxController::class, 'readAll'])->name('read-all');
+            Route::post('/read/{id}', [InboxController::class, 'read'])->name('read');
+        });
+
+        // ── Notifications (broadcasts to users / admins) ─────────────────────────────────────────────────────
         Route::name('notifications.')->prefix('notifications')->middleware('permission:notifications view')->group(function () {
-            Route::get('/', [NotificationController::class, 'index'])->name('index');
-            Route::get('/export', [NotificationController::class, 'export'])->name('export');
-            Route::get('/show/{id}', [NotificationController::class, 'show'])->name('show');
-            Route::post('/delete', [NotificationController::class, 'destroy'])->name('delete')->middleware('permission:notifications delete');
-            Route::get('/create', [NotificationController::class, 'create'])->name('create')->middleware('permission:notifications create');
-            Route::post('/store', [NotificationController::class, 'store'])->name('store')->middleware('permission:notifications create');
+            Route::get('/', [BroadcastsController::class, 'index'])->name('index');
+            Route::get('/export', [BroadcastsController::class, 'export'])->name('export');
+            Route::get('/show/{id}', [BroadcastsController::class, 'show'])->name('show');
+            Route::post('/delete', [BroadcastsController::class, 'destroy'])->name('delete')->middleware('permission:notifications delete');
+            Route::get('/create', [BroadcastsController::class, 'create'])->name('create')->middleware('permission:notifications create');
+            Route::post('/store', [BroadcastsController::class, 'store'])->name('store')->middleware('permission:notifications create');
         });
 
         // ── Categories (sample "modal" module) ────────────────────────────────

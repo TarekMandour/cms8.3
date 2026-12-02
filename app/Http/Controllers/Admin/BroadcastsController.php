@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\NotificationRequest;
-use App\Models\Notification;
+use App\Http\Requests\BroadcastRequest;
+use App\Jobs\SendBroadcast;
+use App\Models\Broadcast;
 use App\Traits\BulkDestroy;
 use App\Traits\DatatableColumns;
 use App\Traits\ExportsToExcel;
@@ -12,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 
-class NotificationController extends Controller
+class BroadcastsController extends Controller
 {
     use BulkDestroy, DatatableColumns, ExportsToExcel;
 
@@ -20,9 +21,9 @@ class NotificationController extends Controller
 
     private $route = 'admin.notifications';
 
-    private $objectModel = Notification::class;
+    private $objectModel = Broadcast::class;
 
-    public function __construct(Notification $model)
+    public function __construct(Broadcast $model)
     {
         $this->objectModel = $model;
     }
@@ -35,6 +36,8 @@ class NotificationController extends Controller
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('checkbox', fn ($row) => $this->checkboxColumn($row))
+                ->addColumn('audience_label', fn ($row) => __('lang.audience_'.$row->audience))
+                ->addColumn('sent', fn ($row) => $row->sent_at?->format('Y-m-d H:i') ?? '—')
                 ->addColumn('action', fn ($row) => '')
                 ->rawColumns(['action', 'checkbox'])
                 ->make(true);
@@ -46,10 +49,10 @@ class NotificationController extends Controller
     public function export(Request $request)
     {
         $rows = $this->filteredQuery($request)->get()->map(fn ($notification) => [
-            $notification->id, $notification->title, $notification->type, $notification->created_at,
+            $notification->id, $notification->title, $notification->audience, $notification->recipients_count, $notification->sent_at,
         ]);
 
-        return $this->downloadExcel('notifications.xlsx', ['ID', 'Title', 'Type', 'Date'], $rows);
+        return $this->downloadExcel('notifications.xlsx', ['ID', 'Title', 'Audience', 'Recipients', 'Sent at'], $rows);
     }
 
     public function show($id)
@@ -64,12 +67,17 @@ class NotificationController extends Controller
         return view($this->viewPath.'.create');
     }
 
-    public function store(NotificationRequest $request)
+    public function store(BroadcastRequest $request)
     {
-        $this->objectModel::create($request->validated() + [
-            'type' => 'general',
+        $broadcast = $this->objectModel::create([
+            'title' => $request->validated('title'),
+            'body' => $request->validated('body'),
+            'audience' => $request->validated('audience'),
+            'channels' => $request->validated('channels', []),
             'admin_id' => Auth::guard('admin')->id(),
         ]);
+
+        SendBroadcast::dispatch($broadcast);
 
         return redirect(route($this->route.'.index'))->with('message', __('lang.add_success'))->with('status', 'success');
     }
