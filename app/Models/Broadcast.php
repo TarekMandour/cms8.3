@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Html;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -16,6 +18,11 @@ class Broadcast extends Model
     public const AUDIENCES = [self::AUDIENCE_USERS, self::AUDIENCE_ADMINS, self::AUDIENCE_ALL];
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
+
+    protected function body(): Attribute
+    {
+        return Attribute::set(fn (?string $value) => Html::clean($value));
+    }
 
     protected function casts(): array
     {

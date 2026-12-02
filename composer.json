@@ -16,6 +16,7 @@
         "maatwebsite/excel": "^4.0",
         "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-permission": "^8.3",
+        "symfony/html-sanitizer": "^7.4",
         "yajra/laravel-datatables-oracle": "^13.3"
     },
     "require-dev": {
