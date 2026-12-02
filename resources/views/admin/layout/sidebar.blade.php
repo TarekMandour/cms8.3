@@ -49,12 +49,22 @@
                 @endcanany
 
                 {{-- ── Settings Management ────────────────────────────────────── --}}
-                @canany(['admins view', 'notifications view', 'pages view', 'roles view'])
+                @canany(['settings edit', 'admins view', 'notifications view', 'pages view', 'roles view'])
                 <div class="menu-item pt-5">
                     <div class="menu-content">
                         <span class="menu-heading fw-bold fs-5">{{ __('lang.settings_management') }}</span>
                     </div>
                 </div>
+
+                @can('settings edit')
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{route('admin.settings.edit')}}">
+                        <span class="menu-icon"><i class="bi bi-gear-fill"></i></span>
+                        <span class="menu-title">{{ __('lang.settings') }}</span>
+                        <span class="menu-arrow"></span>
+                    </a>
+                </div>
+                @endcan
 
                 @can('admins view')
                 <div class="menu-item">

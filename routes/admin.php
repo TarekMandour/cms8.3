@@ -34,6 +34,7 @@ Route::middleware('setLocale')->group(function () {
         });
 
         Route::name('settings.')->prefix('settings')->group(function () {
+            Route::get('/', fn () => redirect()->route('admin.settings.edit'))->name('index')->middleware('permission:settings edit');
             Route::get('/edit', 'SettingsController@edit')->name('edit')->middleware('permission:settings edit');
             Route::post('/update', 'SettingsController@update')->name('update')->middleware('permission:settings edit');
         });

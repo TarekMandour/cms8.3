@@ -75,4 +75,23 @@ class AdminScreensTest extends TestCase
 
         $this->assertSame(1, Page::count());
     }
+
+    public function test_settings_are_reachable_from_the_sidebar_and_the_short_url(): void
+    {
+        $this->seed(SettingSeeder::class);
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin, 'admin')->get('/en/admin/dashboard')
+            ->assertOk()
+            ->assertSee('/en/admin/settings/edit', false);
+        $this->actingAs($admin, 'admin')->get('/en/admin/settings')->assertRedirect('/en/admin/settings/edit');
+    }
+
+    public function test_settings_link_is_hidden_without_the_permission(): void
+    {
+        $this->seed(SettingSeeder::class);
+        $admin = $this->createAdmin(['users view']);
+
+        $this->actingAs($admin, 'admin')->get('/en/admin/dashboard')->assertDontSee('/en/admin/settings/edit', false);
+    }
 }
