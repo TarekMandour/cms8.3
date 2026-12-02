@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,6 +11,14 @@ class UsersRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'phone' => filled($this->phone) ? User::normalizeLogin($this->phone) : null,
+            'email' => filled($this->email) ? User::normalizeLogin($this->email) : null,
+        ]);
     }
 
     /**

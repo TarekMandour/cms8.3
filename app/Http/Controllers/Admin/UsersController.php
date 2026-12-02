@@ -70,7 +70,12 @@ class UsersController extends Controller
         $data = $request->validated();
         $data['password'] = Hash::make($request->password);
 
-        $this->objectModel::create($data);
+        // An administrator vouches for the identities they enter, so no OTP is needed.
+        $user = new User($data);
+        $user->forceFill([
+            'phone_verified_at' => filled($data['phone'] ?? null) ? now() : null,
+            'email_verified_at' => filled($data['email'] ?? null) ? now() : null,
+        ])->save();
 
         return redirect()->route($this->route.'.index')->with('message', __('lang.add_success'))->with('status', 'success');
     }

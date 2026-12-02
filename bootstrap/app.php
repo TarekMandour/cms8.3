@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApiLocale;
+use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => EnsureAdminRole::class,
+            'activeUser' => EnsureActiveUser::class,
             'apiLocale' => ApiLocale::class,
             'setLocale' => SetLocale::class,
             'permission' => PermissionMiddleware::class,

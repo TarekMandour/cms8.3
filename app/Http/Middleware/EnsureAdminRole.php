@@ -20,6 +20,12 @@ class EnsureAdminRole
             return redirect()->route('admin.login');
         }
 
+        if (Auth::guard('admin')->user()->is_active !== 'active') {
+            Auth::guard('admin')->logout();
+
+            return redirect()->route('admin.login');
+        }
+
         // Make the admin guard the default so Gate::check / @can / permission middleware
         // work correctly throughout admin routes without specifying the guard explicitly.
         Auth::shouldUse('admin');

@@ -22,7 +22,7 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('logout');
 });
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'activeUser'])->group(function () {
     Route::get('me', [ProfileController::class, 'show'])->name('me.show');
     Route::put('me', [ProfileController::class, 'update'])->name('me.update');
     Route::put('me/password', [ProfileController::class, 'changePassword'])->name('me.password');

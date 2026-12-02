@@ -44,12 +44,12 @@ class User extends Authenticatable
 
     public static function loginColumn(string $login): string
     {
-        return filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+        return filter_var(trim($login), FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
     }
 
     public static function normalizeLogin(string $login): string
     {
-        return filter_var($login, FILTER_VALIDATE_EMAIL)
+        return static::loginColumn($login) === 'email'
             ? mb_strtolower(trim($login))
             : preg_replace('/[\s\-()]/', '', trim($login));
     }
