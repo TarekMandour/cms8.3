@@ -17,7 +17,8 @@ return new class extends Migration
             $table->string('email')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('phone')->nullable()->unique();
-            $table->string('password');
+            $table->timestamp('phone_verified_at')->nullable();
+            $table->string('password')->nullable();
             $table->enum('is_active', ['inactive', 'active', 'suspended'])->default('active');
             $table->text('token')->nullable();
             $table->rememberToken();

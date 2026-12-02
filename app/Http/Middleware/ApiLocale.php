@@ -8,20 +8,19 @@ class ApiLocale
 {
     public function handle($request, Closure $next)
     {
-        $supported = ['en', 'ar'];
+        $supported = supportedLocales();
         $locale = $request->header('Accept-Language');
 
         if ($locale) {
             $locale = substr($locale, 0, 2);
         }
 
-        if (!in_array($locale, $supported)) {
-            $locale = 'en';
+        if (! in_array($locale, $supported)) {
+            $locale = defaultLocale();
         }
 
         app()->setLocale($locale);
 
         return $next($request);
     }
-
 }

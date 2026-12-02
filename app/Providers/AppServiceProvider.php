@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\OtpSender;
 use App\Models\Admin;
+use App\Support\LogOtpSender;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,7 +15,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Replace with your SMS / WhatsApp provider when a project needs real OTP delivery.
+        $this->app->bind(OtpSender::class, LogOtpSender::class);
     }
 
     /**

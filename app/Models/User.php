@@ -29,7 +29,40 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Find a user by the phone number or email they signed up with.
+     */
+    public static function findByLogin(string $login): ?self
+    {
+        return static::where(static::loginColumn($login), static::normalizeLogin($login))->first();
+    }
+
+    public static function loginColumn(string $login): string
+    {
+        return filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+    }
+
+    public static function normalizeLogin(string $login): string
+    {
+        return filter_var($login, FILTER_VALIDATE_EMAIL)
+            ? mb_strtolower(trim($login))
+            : preg_replace('/[\s\-()]/', '', trim($login));
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->email_verified_at !== null || $this->phone_verified_at !== null;
+    }
+
+    public function markVerifiedFor(string $login): void
+    {
+        $column = static::loginColumn($login) === 'email' ? 'email_verified_at' : 'phone_verified_at';
+
+        $this->forceFill([$column => now()])->save();
     }
 }
