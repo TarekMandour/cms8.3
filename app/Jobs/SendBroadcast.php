@@ -7,6 +7,7 @@ use App\Models\Broadcast;
 use App\Models\User;
 use App\Notifications\GeneralNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 
 class SendBroadcast implements ShouldQueue
@@ -53,6 +54,31 @@ class SendBroadcast implements ShouldQueue
             $queries[] = Admin::query()->where('is_active', 'active');
         }
 
+        $filter = $this->broadcast->audience_filter ?? [];
+
+        if ($audience === Broadcast::AUDIENCE_ADMIN_ROLES) {
+            $queries[] = Admin::query()->where('is_active', 'active')->role($filter, 'admin');
+        }
+
+        if ($audience === Broadcast::AUDIENCE_ADMIN_PERMISSIONS) {
+            $queries[] = $this->adminsWithPermissions($filter);
+        }
+
         return $queries;
+    }
+
+    /**
+     * Admins holding any of the permissions; `super admin` passes every permission (Gate::before).
+     *
+     * @param  array<int, string>  $permissions
+     * @return Builder<Admin>
+     */
+    private function adminsWithPermissions(array $permissions)
+    {
+        return Admin::query()->where('is_active', 'active')->where(function ($query) use ($permissions) {
+            $query->role('super admin', 'admin')
+                ->orWhereHas('roles.permissions', fn ($q) => $q->whereIn('name', $permissions)->where('guard_name', 'admin'))
+                ->orWhereHas('permissions', fn ($q) => $q->whereIn('name', $permissions)->where('guard_name', 'admin'));
+        });
     }
 }

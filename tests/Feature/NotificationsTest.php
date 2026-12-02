@@ -11,6 +11,8 @@ use App\Notifications\GeneralNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Notification;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\Concerns\ActsAsAdmin;
 use Tests\TestCase;
 
@@ -46,6 +48,59 @@ class NotificationsTest extends TestCase
         $this->send(['audience' => 'admins']);
 
         $this->assertSame(1, $other->notifications()->count());
+    }
+
+    public function test_broadcast_can_target_admins_by_role(): void
+    {
+        $editors = Role::create(['name' => 'editors', 'guard_name' => 'admin']);
+        $inRole = Admin::factory()->create();
+        $inRole->assignRole($editors);
+        $inactive = Admin::factory()->create(['is_active' => 'inactive']);
+        $inactive->assignRole($editors);
+        $outside = Admin::factory()->create();
+
+        $this->send(['audience' => 'admin_roles', 'role_names' => ['editors']]);
+
+        $this->assertSame(1, $inRole->notifications()->count());
+        $this->assertSame(0, $inactive->notifications()->count());
+        $this->assertSame(0, $outside->notifications()->count());
+        $this->assertSame(1, Broadcast::first()->recipients_count);
+    }
+
+    public function test_broadcast_can_target_admins_by_permission(): void
+    {
+        $permission = Permission::create(['name' => 'reports view', 'guard_name' => 'admin']);
+        $viaRole = Role::create(['name' => 'analysts', 'guard_name' => 'admin']);
+        $viaRole->givePermissionTo($permission);
+
+        $withRole = Admin::factory()->create();
+        $withRole->assignRole($viaRole);
+        $direct = Admin::factory()->create();
+        $direct->givePermissionTo($permission);
+        $outside = Admin::factory()->create();
+        $superAdmin = $this->createAdmin();
+
+        $this->actingAs($superAdmin, 'admin')->post('/en/admin/notifications/store', [
+            'title' => 'T', 'body' => 'B', 'audience' => 'admin_permissions', 'permission_names' => ['reports view'],
+        ])->assertRedirect();
+
+        $this->assertSame(1, $withRole->notifications()->count());
+        $this->assertSame(1, $direct->notifications()->count());
+        $this->assertSame(1, $superAdmin->notifications()->count());
+        $this->assertSame(0, $outside->notifications()->count());
+    }
+
+    public function test_role_audience_requires_valid_roles(): void
+    {
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin, 'admin')->post('/en/admin/notifications/store', [
+            'title' => 'x', 'body' => 'y', 'audience' => 'admin_roles',
+        ])->assertSessionHasErrors('role_names');
+
+        $this->actingAs($admin, 'admin')->post('/en/admin/notifications/store', [
+            'title' => 'x', 'body' => 'y', 'audience' => 'admin_roles', 'role_names' => ['ghost'],
+        ])->assertSessionHasErrors('role_names.0');
     }
 
     public function test_invalid_audience_is_rejected(): void

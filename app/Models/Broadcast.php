@@ -15,7 +15,17 @@ class Broadcast extends Model
 
     public const AUDIENCE_ALL = 'all';
 
-    public const AUDIENCES = [self::AUDIENCE_USERS, self::AUDIENCE_ADMINS, self::AUDIENCE_ALL];
+    public const AUDIENCE_ADMIN_ROLES = 'admin_roles';
+
+    public const AUDIENCE_ADMIN_PERMISSIONS = 'admin_permissions';
+
+    public const AUDIENCES = [
+        self::AUDIENCE_USERS,
+        self::AUDIENCE_ADMINS,
+        self::AUDIENCE_ALL,
+        self::AUDIENCE_ADMIN_ROLES,
+        self::AUDIENCE_ADMIN_PERMISSIONS,
+    ];
 
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
@@ -28,6 +38,7 @@ class Broadcast extends Model
     {
         return [
             'channels' => 'array',
+            'audience_filter' => 'array',
             'sent_at' => 'datetime',
         ];
     }

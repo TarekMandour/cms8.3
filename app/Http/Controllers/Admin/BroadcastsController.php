@@ -73,6 +73,11 @@ class BroadcastsController extends Controller
             'title' => $request->validated('title'),
             'body' => $request->validated('body'),
             'audience' => $request->validated('audience'),
+            'audience_filter' => match ($request->validated('audience')) {
+                Broadcast::AUDIENCE_ADMIN_ROLES => $request->validated('role_names'),
+                Broadcast::AUDIENCE_ADMIN_PERMISSIONS => $request->validated('permission_names'),
+                default => null,
+            },
             'channels' => $request->validated('channels', []),
             'admin_id' => Auth::guard('admin')->id(),
         ]);
